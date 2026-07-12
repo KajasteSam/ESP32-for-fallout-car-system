@@ -29,22 +29,90 @@ Documentation
 \- README
 
 \- Architecture
-
+ OVRSR
+ Raspberry Pi
+ ↓
+ Engine ESP32
+ ↓
+ Body ESP32
+ ↓
+ Vehicle
 \- Specifications
+ Modulename
+ Purpose
+ Interfaces
+ Responsibilities
+ Limitations
+ Future work
 
+ or
+
+ Message
+ Header
+ Payload
+ CRC
+ Meaning
 \- ADR
-
-\- Developer Guide
-
+ Title:
+ Decision:
+ Alternatives:
+ Reason:
+\- Developer Guide(How to)
+ esim:
+ Clone repository
+ Install PlatformIO
+ Compile
+ Flash
+ Debug
 \- Operations/Runbook
-
+ esim:
+ ESP32 does not boot
+ ↓
+ Check power
+ ↓
+ Check UART
+ ↓
+ Check flash
+ ↓
+ ...
 \- Reference
-
+ esim:
+ GPIO allocation
+ UART protocol
+ Pin map
+ Sensor list
+ Voltage limits
+ Message IDs
 \- Hardware
 
 \- Learning Notes
-
+ what did you learn, what supriced you what is worth remembering
 \- Development Log
+ Sprint 3
+ Goals
+ Completed
+ Problems
+ Next iteration
+
+\- Design Review
+ What problem are we solving?
+ What are the options?
+ What are the risks?
+ How do we test the solution?
+ How is this documented?
+\- requirements traceability
+ esim:
+ REQ-001
+ Kuljettajan tulee voida ohjata valopalkkia puhekomennolla.
+ ↓
+ ADR-0008
+ Valittu UART-protokolla Raspberry Pi:n ja Body-ESP32:n välille.
+ ↓
+ SPEC-Body-Lighting
+ ↓
+ Implementation
+ ↓
+ Test Case TC-014
 
 Learning Flow
 
