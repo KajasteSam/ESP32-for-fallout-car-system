@@ -3,31 +3,22 @@ OVRSR Project Mentoring Plan
 Vision
 
 Build a professional embedded system around Raspberry Pi 5 + Engine
-
 ESP32 + Body ESP32 while learning embedded software engineering and
-
 producing portfolio-quality work.
 
 Principles
 
 \- Real product mindset
-
 \- Documentation is part of Definition of Done
-
 \- Modular architecture
-
 \- Architecture decisions documented (ADR)
-
 \- Code reviews
-
 \- Git workflow
-
 \- Learn hardware, Arduino abstraction and ESP-IDF concepts
 
 Documentation
 
 \- README
-
 \- Architecture
  OVRSR
  Raspberry Pi
@@ -84,7 +75,6 @@ Documentation
  Voltage limits
  Message IDs
 \- Hardware
-
 \- Learning Notes
  what did you learn, what supriced you what is worth remembering
 \- Development Log
