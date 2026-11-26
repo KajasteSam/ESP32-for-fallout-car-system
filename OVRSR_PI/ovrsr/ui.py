@@ -28,25 +28,25 @@ def draw_text(screen, text, font, color, x , y):
 	surface = font.render(text, True, color)
 	screen.blit(surface, (x,y))
 
-def draw_box(screen, fonts, x, y, w, h, title=None):
-	pygame.draw.rect(screen, DIM_GREEN, (x, y, w, h), 2)
+def draw_box(screen, fonts, theme, x, y, w, h, title=None):
+	pygame.draw.rect(screen, theme["dim"], (x, y, w, h), 2)
 	if title:
-		draw_text(screen, title, fonts["small"], GREEN, x + 16, y + 12)
+		draw_text(screen, title, fonts["small"], theme["main"], x + 16, y + 12)
 
-def draw_scanlines(screen):
+def draw_scanlines(screen, theme):
 	for y in range(0, HEIGHT, 4):
-		pygame.draw.line(screen, (0, 18, 6), (0, y), (WIDTH, y))
+		pygame.draw.line(screen, theme["scanline"], (0, y), (WIDTH, y))
 
-def draw_noise(screen):
+def draw_noise(screen, theme):
 	for _ in range(60):
 		x = random.randint(0, WIDTH -1 )
 		y = random.randint( 0, HEIGHT - 1)
-		screen.set_at((x, y), DIM_GREEN)
+		screen.set_at((x, y), theme["dim"])
 
 def bool_text(value):
 	return "ON" if value else "OFF"
 
-def warning_color(label, value):
+def warning_color(label, value, theme):
 	if label == "COOLANT" and value >= 95:
 		return RED
 	if label == "OIL_TEMP" and value >= 110:
@@ -55,23 +55,23 @@ def warning_color(label, value):
 		return RED
 	if label == "BATTERY" and value < 12.3:
 		return AMBER
-	return GREEN
+	return theme["main"]
 
-def draw_header(screen, fonts, state):
-	pygame.draw.rect(screen, GREEN, (40, 40, WIDTH - 80, HEIGHT - 80), 2)
-	pygame.draw.rect(screen, DIM_GREEN, (58, 57, WIDTH - 116, HEIGHT - 116), 1)
-	draw_text(screen, "ROBCO OPERATING SYSTEM", fonts["big"], GREEN, 80, 68)
-	draw_text(screen, "VAULT-TEC Fusion Flea / REPAIR MODE", fonts["med"], GREEN, 86, 143)
+def draw_header(screen, fonts, state, theme):
+	pygame.draw.rect(screen, theme["main"], (40, 40, WIDTH - 80, HEIGHT - 80), 2)
+	pygame.draw.rect(screen, theme["dim"], (58, 57, WIDTH - 116, HEIGHT - 116), 1)
+	draw_text(screen, "ROBCO OPERATING SYSTEM", fonts["big"], theme["main"], 80, 68)
+	draw_text(screen, "VAULT-TEC Fusion Flea / REPAIR MODE", fonts["med"], theme["main"], 86, 143)
 
-	draw_text(screen, f"SCREEN: {state['current_screen']}", fonts["small"],GREEN, 720, 174)
-	draw_text(screen, "M - MAIN L - LIGHTS D - DIAG G - SETTINGS", fonts["tiny"],DIM_GREEN, 86, 174)
+	draw_text(screen, f"SCREEN: {state['current_screen']}", fonts["small"], theme["main"], 720, 174)
+	draw_text(screen, "M - MAIN L - LIGHTS D - DIAG G - SETTINGS", fonts["tiny"], theme["dim"], 86, 174)
 
-def draw_footer(screen, fonts, state):
-	draw_text(screen, "LAST MESSAGE:" + state["last_message"], fonts["med"],GREEN, 90, HEIGHT - 135)
-	draw_text(screen, "ESC - EXIT", fonts["tiny"],DIM_GREEN, 90, HEIGHT - 105)
+def draw_footer(screen, fonts, state, theme):
+	draw_text(screen, "LAST MESSAGE:" + state["last_message"], fonts["med"], theme["main"], 90, HEIGHT - 135)
+	draw_text(screen, "ESC - EXIT", fonts["tiny"], theme["dim"], 90, HEIGHT - 105)
 
-def draw_main_screen(screen, fonts, state):
-	draw_box(screen, fonts, 80, 210, 500, 330, "Fusion Flea Status")
+def draw_main_screen(screen, fonts, state, theme):
+	draw_box(screen, fonts, theme, 80, 210, 500, 330, "Fusion Flea Status")
 
 	readings =[
 		("ENGINE", state["engine"]),
@@ -91,12 +91,12 @@ def draw_main_screen(screen, fonts, state):
 		if label == "BATTERY":
 			raw_value = state["battery"]
 
-		color = warning_color(label,raw_value)
-		draw_text(screen, f"{label:<12}", fonts["med"], GREEN, 115, y)
+		color = warning_color(label, raw_value, theme)
+		draw_text(screen, f"{label:<12}", fonts["med"], theme["main"], 115, y)
 		draw_text(screen, f"{value:>14}", fonts["med"], color, 330, y)
 		y += 42
 
-	draw_box(screen, fonts, 620, 210, 320, 330, "QUICK COMMANDS")
+	draw_box(screen, fonts, theme, 620, 210, 320, 330, "QUICK COMMANDS")
 
 	commands = [
 		"S - SHOW STATUS",
@@ -108,11 +108,11 @@ def draw_main_screen(screen, fonts, state):
 
 	y = 270
 	for command in commands:
-		draw_text(screen, command, fonts["small"], GREEN, 650, y)
+		draw_text(screen, command, fonts["small"], theme["main"], 650, y)
 		y += 42
 
-def draw_lighting_screen(screen, fonts, state):
-	draw_box(screen, fonts, 80, 210, 500, 330, "LIGHTING CONTROL")
+def draw_lighting_screen(screen, fonts, state, theme):
+	draw_box(screen, fonts, theme, 80, 210, 500, 330, "LIGHTING CONTROL")
 
 	items = [
 		("LIGHT BAR", bool_text(state["light_bar"])),
@@ -124,12 +124,12 @@ def draw_lighting_screen(screen, fonts, state):
 
 	y = 270
 	for label, value in items:
-		color = GREEN if value != "OFF" else DIM_GREEN
-		draw_text(screen, f"{label:<14}", fonts["med"], GREEN, 120, y)
+		color = theme["main"] if value != "OFF" else theme["dim"]
+		draw_text(screen, f"{label:<14}", fonts["med"], theme["main"], 120, y)
 		draw_text(screen, f"{value:>10}", fonts["med"], color, 350, y)
 		y += 48
 
-	draw_box(screen, fonts, 620, 210, 320, 330, "KEYS") 
+	draw_box(screen, fonts, theme, 620, 210, 320, 330, "KEYS") 
 
 	keys = [
 		"L - TOGGLE LIGHT BAR",
@@ -141,11 +141,11 @@ def draw_lighting_screen(screen, fonts, state):
 
 	y = 270
 	for key in keys:
-		draw_text(screen, key, fonts["small"], GREEN,650, y)
+		draw_text(screen, key, fonts["small"], theme["main"],650, y)
 		y += 42
 
-def draw_diagnostics_screen(screen, fonts, state):
-	draw_box(screen, fonts, 80, 210, 860, 330, "DIAGNOSTICS") 
+def draw_diagnostics_screen(screen, fonts, state, theme):
+	draw_box(screen, fonts, theme, 80, 210, 860, 330, "DIAGNOSTICS") 
 
 	diagnostics = [
 		("DISPLAY", "ONLINE"),
@@ -159,19 +159,19 @@ def draw_diagnostics_screen(screen, fonts, state):
 
 	y = 270
 	for label, value in diagnostics:
-		color = GREEN
+		color = theme["main"]
 
 		if value in ["NO DEVICE", "NO MIC","NOT CONNECTED", "CHECK WARNING ICONS"]:
 			color = AMBER
 		elif value == "DISABLED":
 			color = RED
 
-		draw_text(screen, f"{label:<16}", fonts["med"], GREEN, 130, y)
+		draw_text(screen, f"{label:<16}", fonts["med"], theme["main"], 130, y)
 		draw_text(screen, value, fonts["med"], color, 500, y)
 		y += 38
 
-def draw_settings_screen(screen, fonts, state):
-	draw_box(screen, fonts, 80,210, 860, 330, "SETTINGS")
+def draw_settings_screen(screen, fonts, state, theme):
+	draw_box(screen, fonts, theme, 80,210, 860, 330, "SETTINGS")
 
 	settings = [
 		"This screen is in developement",
@@ -187,27 +187,28 @@ def draw_settings_screen(screen, fonts, state):
 		if line == "So scram!":
 			draw_text(screen, line, fonts["med"], RED,130, y)
 		else:
-			draw_text(screen, line, fonts["small"], GREEN,130, y)
+			draw_text(screen, line, fonts["small"], theme["main"],130, y)
 		y += 38
 
-def draw_current_screen(screen, fonts, state):
+def draw_current_screen(screen, fonts, state, theme):
 	if state["current_screen"] == "MAIN":
-		draw_main_screen(screen,fonts,state)
+		draw_main_screen(screen,fonts,state,theme)
 	elif state["current_screen"] == "LIGHTING":
-		draw_lighting_screen(screen,fonts,state)
+		draw_lighting_screen(screen,fonts,state,theme)
 	elif state["current_screen"] == "DIAGNOSTICS":
-		draw_diagnostics_screen(screen,fonts,state)
+		draw_diagnostics_screen(screen,fonts,state,theme)
 	elif state["current_screen"] == "SETTINGS":
-		draw_settings_screen(screen,fonts,state)
+		draw_settings_screen(screen,fonts,state,theme)
 
 def theme_colors(state):
-	mode = state.get("cabin_lights","GREEN")
+	mode = state.get("cabin_lights", "GREEN").upper()
 
-	if mode == "amber":
+	if mode == "AMBER":
 		return {
 			"main": (255, 190, 80),
 			"dim": (120, 80, 25),
 			"dark": (10, 6, 2),
+			"scanline": (18, 11, 2),
 	}
 
 	if mode == "RED":
@@ -215,6 +216,7 @@ def theme_colors(state):
 			"main": (255, 80, 70),
 			"dim": (120, 35, 30),
 			"dark": (10, 2, 2),
+			"scanline": (18, 2, 2),
 	}
 
 	if mode == "OFF":
@@ -222,24 +224,26 @@ def theme_colors(state):
 			"main": (120, 120, 120),
 			"dim": (55 ,55 , 55),
 			"dark": (4, 4, 4),
+			"scanline": (12, 12, 12),
 	}
 
 	return {
 		"main": GREEN,
 		"dim": DIM_GREEN,
 		"dark": DARK,
+		"scanline": (0, 18, 6),
 	}
 
 def draw_dashboard(screen, fonts, state):
 	theme = theme_colors(state)
 	screen.fill(theme["dark"])
-	draw_header(screen, fonts, state)
-	draw_current_screen(screen, fonts, state)
-	draw_footer(screen, fonts, state)
-	draw_scanlines(screen)
-	draw_noise(screen)
+	draw_header(screen, fonts, state, theme)
+	draw_current_screen(screen, fonts, state, theme)
+	draw_footer(screen, fonts, state, theme)
+	draw_scanlines(screen, theme)
+	draw_noise(screen, theme)
 
-def boot_status_color(label, status):
+def boot_status_color(label, status, theme):
 	if label == "SENSORS" and status == "DISABLED":
 		return AMBER
 
@@ -247,20 +251,21 @@ def boot_status_color(label, status):
 		return RED
 
 	if status == "ONLINE":
-		return GREEN
+		return theme["main"]
 
 
-def draw_boot_line(screen, fonts, label, status, x, y, dot_count,show_status=True):
+def draw_boot_line(screen, fonts, label, status, x, y, dot_count, theme, show_status=True):
 	dots = "." * dot_count
 	label_text = f"{label:<8}"
 
-	draw_text(screen, label_text, fonts["med"], GREEN, x, y)
-	draw_text(screen, dots, fonts["med"], DIM_GREEN, x + 210, y)
+	draw_text(screen, label_text, fonts["med"], theme["main"], x, y)
+	draw_text(screen, dots, fonts["med"], theme["dim"], x + 210, y)
 
 	if show_status:
-		draw_text(screen, status, fonts["med"], boot_status_color(label,status), x + 430,y)
+		draw_text(screen, status, fonts["med"], boot_status_color(label, status, theme), x + 430,y)
 
 def boot_screen(screen, fonts, state):
+	theme = theme_colors(state)
 	boot_items= [
 		("DISPLAY","ONLINE"),
 		("AUDIO", state["audio"]),
@@ -269,24 +274,24 @@ def boot_screen(screen, fonts, state):
 		("SENSORS","DISABLED"),
 	]
 
-	screen.fill(DARK)
-	draw_scanlines(screen)
-	draw_text(screen, "ROBCO INDUSTRIES", fonts["med"], GREEN, 120, 100)
+	screen.fill(theme["dark"])
+	draw_scanlines(screen, theme)
+	draw_text(screen, "ROBCO INDUSTRIES", fonts["med"], theme["main"], 120, 100)
 	pygame.display.flip()
 	time.sleep(0.8)
 
 	#blinking dots for initializing
 	for _ in range(2):
 		for dot_count in range(1,4):
-			screen.fill(DARK)
-			draw_scanlines(screen)
+			screen.fill(theme["dark"])
+			draw_scanlines(screen, theme)
 			#redraw title
-			draw_text(screen, "ROBCO INDUSTRIES", fonts["med"], GREEN, 120, 100)
+			draw_text(screen, "ROBCO INDUSTRIES", fonts["med"], theme["main"], 120, 100)
 			draw_text(
 				screen,
 				"VAULT-TEC INITIALIZING" + "." *dot_count,
 				fonts["med"],
-				GREEN,
+				theme["main"],
 				120,
 				150,
 			)
@@ -298,19 +303,19 @@ def boot_screen(screen, fonts, state):
 
 	for label, status in boot_items:
 		for dot_count in range(1,9):
-			screen.fill(DARK)
-			draw_scanlines(screen)
+			screen.fill(theme["dark"])
+			draw_scanlines(screen, theme)
 
-			draw_text(screen, "ROBCO INDUSTRIES", fonts["med"], GREEN, 120, 100)
-			draw_text(screen, "VAULT-TEC INITIALIZING...", fonts["med"], GREEN, 120, 150)
+			draw_text(screen, "ROBCO INDUSTRIES", fonts["med"], theme["main"], 120, 100)
+			draw_text(screen, "VAULT-TEC INITIALIZING...", fonts["med"], theme["main"], 120, 150)
 
 			y = 230
 
 			for finished_label, finished_status in finished_items:
-				draw_boot_line(screen, fonts, finished_label, finished_status, 120, y, 8)
+				draw_boot_line(screen, fonts, finished_label, finished_status, 120, y, 8, theme)
 				y += 48
 
-			draw_boot_line(screen, fonts, label, status,120, y, dot_count,dot_count ==9)
+			draw_boot_line(screen, fonts, label, status,120, y, dot_count, theme, dot_count == 9)
 
 			pygame.display.flip()
 			time.sleep(0.18)
@@ -318,19 +323,19 @@ def boot_screen(screen, fonts, state):
 		finished_items.append((label,status))
 		time.sleep(0.25)
 
-	screen.fill(DARK)
-	draw_scanlines(screen)
+	screen.fill(theme["dark"])
+	draw_scanlines(screen, theme)
 
 
-	draw_text(screen, "ROBCO INDUSTRIES", fonts["med"], GREEN, 120, 100)
-	draw_text(screen, "VAULT-TEC INITIALIZING...", fonts["med"], GREEN, 120, 150)
+	draw_text(screen, "ROBCO INDUSTRIES", fonts["med"], theme["main"], 120, 100)
+	draw_text(screen, "VAULT-TEC INITIALIZING...", fonts["med"], theme["main"], 120, 150)
 
 	y = 230
 	for label, status in finished_items:
-		draw_boot_line(screen, fonts, label, status, 120, y, 8)
+		draw_boot_line(screen, fonts, label, status, 120, y, 8, theme)
 		y += 48
 
-	draw_text(screen, "WELCOME OVERSEER!", fonts["big"], GREEN, 120, 560)
+	draw_text(screen, "WELCOME OVERSEER!", fonts["big"], theme["main"], 120, 560)
 
 	pygame.display.flip()
 	time.sleep(1.2)
