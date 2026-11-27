@@ -1,202 +1,83 @@
 #include <unity.h>
-#include <stdint.h>
-#include <stddef.h>
-#include <string.h>
+ 
+void test_decode_single_block_without_zeros_returns_payload(void);
+void test_decode_block_boundary_inserts_zero_between_blocks(void);
+void test_decode_marker_01_returns_empty_payload(void);
+void test_decode_ff_block_does_not_insert_zero(void);
+void test_decode_empty_input_returns_false(void);
+void test_decode_code_zero_returns_false(void);
+void test_decode_code_exceeds_remaining_input_returns_false(void);
+void test_decode_output_too_small_for_copy_returns_false(void);
+void test_decode_output_too_small_for_inserted_zero_returns_false(void);
+void test_decode_null_input_returns_false(void);
+void test_decode_null_output_returns_false(void);
+void test_decode_null_output_length_returns_false(void);
 
-#include "cobs.h"
+void test_encode_empty_payload_returns_single_marker_01(void);
+void test_encode_single_block_without_zeros_returns_code_plus_data(void);
+void test_encode_zero_in_payload_starts_new_block(void);
+void test_encode_254_bytes_without_zero_starts_with_ff(void);
+void test_encode_null_input_returns_false(void);
+void test_encode_null_output_returns_false(void);
+void test_encode_null_output_length_returns_false(void);
+void test_encode_empty_payload_with_zero_capacity_returns_false(void);
+void test_encode_payload_with_too_small_output_returns_false(void);
 
-// Globaali testipuskuri - setUp alustaa, tearDown siivoo
-static uint8_t test_output[64];
+void test_roundtrip_encode_then_decode_restores_original_payload(void);
 
 void setUp(void) {
- // Alustetaan testipuskuri ennen jokaista testiä
- // Näin varmistetaan että edellisen testin data ei jää seuraavaan
- memset(test_output, 0, sizeof(test_output));
+ /*
+  * Unity kutsuu tämän ennen jokaista testifunktiota.
+  * Tähän laitetaan testien yhteinen alustus, jos sellaista myöhemmin tarvitaan.
+  *
+  * Esimerkki aiemmasta versiosta:
+  *   memset(decode_output, 0, sizeof(decode_output));
+  *   memset(encode_output, 0, sizeof(encode_output));
+  *   memset(roundtrip_output, 0, sizeof(roundtrip_output));
+  */
 }
 
 void tearDown(void) {
- // Varmista että puskuri on puhdas testin jälkeen
- // Tämä ei ole tarpeellinen tässä, mutta näyttää periaatteen
- memset(test_output, 0, sizeof(test_output));
- // TODO: tarvittaessa siivous jokaisen testin jälkeen
+ /*
+  * Unity kutsuu tämän jokaisen testifunktion jälkeen.
+  * Tähän laitetaan yhteinen siivous, jos testit alkavat varata resursseja.
+  *
+  * Esimerkki aiemmasta versiosta:
+  *   memset(decode_output, 0, sizeof(decode_output));
+  *   memset(encode_output, 0, sizeof(encode_output));
+  *   memset(roundtrip_output, 0, sizeof(roundtrip_output));
+  */
 }
 
-/* =========================
- * Onnistuvat decode-tapaukset
- * ========================= */
 
-void test_decode_single_block_no_zeros_succeeds(void) {
- uint8_t input[] = {0x04, 0x11, 0x22, 0x33};
- uint8_t expected[] = {0x11, 0x22, 0x33};
- size_t output_length = 999;
- bool isok = cobs_decode(input, sizeof(input), test_output, sizeof(test_output), &output_length);
-
- TEST_ASSERT_TRUE(isok);
- TEST_ASSERT_EQUAL(3, output_length);
- TEST_ASSERT_EQUAL_UINT8_ARRAY(
-  expected,
-  test_output,
-  3
- );
-
-}
-
-void test_decode_restores_zero_between_blocks_succeeds(void) {
- uint8_t input[] = {0x03, 0x11, 0x22, 0x02,0x33};
- uint8_t expected[] = {0x11, 0x22, 0x00,0x33};
- size_t output_length = 999;
-
- bool isok = cobs_decode(input, sizeof(input), test_output, sizeof(test_output), &output_length);
-
- TEST_ASSERT_TRUE(isok);
- TEST_ASSERT_EQUAL(4, output_length);
- TEST_ASSERT_EQUAL_UINT8_ARRAY(
-  expected,
-  test_output,
-  4
- );
-}
-
-void test_decode_empty_payload_marker_01_succeeds(void) {
- uint8_t input[] ={0x01};
- size_t output_length = 999;
-
- bool isok = cobs_decode(input, sizeof(input), test_output, sizeof(test_output), &output_length);
-
- TEST_ASSERT_TRUE(isok);
- TEST_ASSERT_EQUAL(0, output_length);
-}
-
-void test_decode_ff_block_does_not_insert_zero_succeeds(void) {
- uint8_t input[255];   // 1 kooditavu + 254 dataa-tavua
- uint8_t output[254];
- uint8_t expected[254];
- input[0] = 0xFF;
- for (int i = 1; i < 255; i++) {
-  input[i] = 0xA5;
-  expected[i - 1] = 0xA5;
- }
- size_t output_length = 999;
-
- bool isok = cobs_decode(input, sizeof(input), output, sizeof(output), &output_length);
-
- TEST_ASSERT_TRUE(isok);
- TEST_ASSERT_EQUAL_size_t(254, output_length);
- TEST_ASSERT_EQUAL_UINT8_ARRAY(expected, output, 254);
-}
-
-/* =========================
- * Virheelliset decode-tapaukset
- * ========================= */
-
-void test_decode_empty_input_fails(void) {
- uint8_t input[] = {0x01};
- size_t output_length = 999;
-
- bool isok = cobs_decode(input, 0, test_output, sizeof(test_output), &output_length);
-
- TEST_ASSERT_FALSE(isok);
-}
-
-void test_decode_code_zero_fails(void) {
- // TODO:
- // Syöte alkaa 0x00 -> return false
- uint8_t input[] = {0x00, 0x01};
- size_t output_length = 999;
-
- bool isok = cobs_decode(input, sizeof(input), test_output, sizeof(test_output), &output_length);
-
- TEST_ASSERT_FALSE(isok);
-}
-
-void test_decode_code_exceeds_remaining_input_fails(void) {
- // TODO:
- // Kooditavu vaatii enemmän dataa kuin syötteessä on
- uint8_t input[] = {0x03, 0x11};
- size_t output_length = 999;
-
- bool isok = cobs_decode(input, sizeof(input), test_output, sizeof(test_output), &output_length);
-
- TEST_ASSERT_FALSE(isok);
-}
-
-/* =========================
- * Puskurirajat ja argumentit
- * ========================= */
-
-void test_decode_output_too_small_for_copy_fails(void) {
- // TODO:
- // output_capacity liian pieni datan kopiointiin
- uint8_t input[] = {0x03, 0x11, 0x22};
- size_t output_length = 999;
-
- bool isok = cobs_decode(input, sizeof(input), test_output, 1, &output_length);
-
- TEST_ASSERT_FALSE(isok);
-}
-
-void test_decode_output_too_small_for_inserted_zero_fails(void) {
- // TODO:
- // output_capacity riittää kopiointiin mutta ei välinollan lisäämiseen
- uint8_t input[] = {0x02, 0x11, 0x01};
- size_t output_length = 999;
-
- bool isok = cobs_decode(input, sizeof(input), test_output, 1, &output_length);
-
- TEST_ASSERT_FALSE(isok);
-}
-
-void test_decode_null_input_fails(void) {
- // TODO:
- // input == NULL -> false
- size_t output_length = 999;
-
- bool isok = cobs_decode(NULL, 1, test_output, sizeof(test_output), &output_length);
-
- TEST_ASSERT_FALSE(isok);
-}
-
-void test_decode_null_output_fails(void) {
- // TODO:
- // output == NULL -> false
- uint8_t input[] = {0x01};
- size_t output_length = 999;
-
- bool isok = cobs_decode(input, sizeof(input), NULL, sizeof(test_output), &output_length);
-
- TEST_ASSERT_FALSE(isok);
-}
-
-void test_decode_null_output_length_fails(void) {
- // TODO:
- // output_length == NULL -> false
- uint8_t input[] = {0x01};
-
- bool isok = cobs_decode(input, sizeof(input), test_output, sizeof(test_output), NULL);
-
- TEST_ASSERT_FALSE(isok);
-}
 
 void app_main(void) {
  UNITY_BEGIN();
 
- // Onnistuvat tapaukset
- RUN_TEST(test_decode_single_block_no_zeros_succeeds);
- RUN_TEST(test_decode_restores_zero_between_blocks_succeeds);
- RUN_TEST(test_decode_empty_payload_marker_01_succeeds);
- RUN_TEST(test_decode_ff_block_does_not_insert_zero_succeeds);
+ RUN_TEST(test_decode_single_block_without_zeros_returns_payload);
+ RUN_TEST(test_decode_block_boundary_inserts_zero_between_blocks);
+ RUN_TEST(test_decode_marker_01_returns_empty_payload);
+ RUN_TEST(test_decode_ff_block_does_not_insert_zero);
+ RUN_TEST(test_decode_empty_input_returns_false);
+ RUN_TEST(test_decode_code_zero_returns_false);
+ RUN_TEST(test_decode_code_exceeds_remaining_input_returns_false);
+ RUN_TEST(test_decode_output_too_small_for_copy_returns_false);
+ RUN_TEST(test_decode_output_too_small_for_inserted_zero_returns_false);
+ RUN_TEST(test_decode_null_input_returns_false);
+ RUN_TEST(test_decode_null_output_returns_false);
+ RUN_TEST(test_decode_null_output_length_returns_false);
 
- // Virheelliset tapaukset
- RUN_TEST(test_decode_empty_input_fails);
- RUN_TEST(test_decode_code_zero_fails);
- RUN_TEST(test_decode_code_exceeds_remaining_input_fails);
+ RUN_TEST(test_encode_empty_payload_returns_single_marker_01);
+ RUN_TEST(test_encode_single_block_without_zeros_returns_code_plus_data);
+ RUN_TEST(test_encode_zero_in_payload_starts_new_block);
+ RUN_TEST(test_encode_254_bytes_without_zero_starts_with_ff);
+ RUN_TEST(test_encode_null_input_returns_false);
+ RUN_TEST(test_encode_null_output_returns_false);
+ RUN_TEST(test_encode_null_output_length_returns_false);
+ RUN_TEST(test_encode_empty_payload_with_zero_capacity_returns_false);
+ RUN_TEST(test_encode_payload_with_too_small_output_returns_false);
 
- // Puskurirajat ja argumentit
- RUN_TEST(test_decode_output_too_small_for_copy_fails);
- RUN_TEST(test_decode_output_too_small_for_inserted_zero_fails);
- RUN_TEST(test_decode_null_input_fails);
- RUN_TEST(test_decode_null_output_fails);
- RUN_TEST(test_decode_null_output_length_fails);
+ RUN_TEST(test_roundtrip_encode_then_decode_restores_original_payload);
 
  UNITY_END();
 }
