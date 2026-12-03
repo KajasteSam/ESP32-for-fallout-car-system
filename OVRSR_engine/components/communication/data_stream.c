@@ -27,7 +27,7 @@ void stream_collector_reset(stream_collector_t *stream) {
 }
 
 data_stream_result_t stream_collector_consume_byte(stream_collector_t *stream, uint8_t byte) {
-  if (!stream || !stream->frame || !stream->decoder_out_buffer) {
+  if (!stream || !stream->frame || !stream->decoder_out_buffer || stream->decoder_out_capacity == 0) {
   return DATA_STREAM_DROPPED;
  }
 

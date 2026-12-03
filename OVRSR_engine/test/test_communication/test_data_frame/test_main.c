@@ -1,7 +1,8 @@
 #include <unity.h>
  
-void test_decode_single_block_without_zeros_returns_payload(void);
-
+void test_data_frame_overflow(void);
+void test_data_frame_waiting(void);
+void test_data_frame_happy_path(void);
 
 void setUp(void) {
  /*
@@ -32,7 +33,9 @@ void tearDown(void) {
 void app_main(void) {
  UNITY_BEGIN();
 
- RUN_TEST(test_decode_single_block_without_zeros_returns_payload);
+ RUN_TEST(test_data_frame_overflow);
+ RUN_TEST(test_data_frame_waiting);
+ RUN_TEST(test_data_frame_happy_path);
 
 
  UNITY_END();
